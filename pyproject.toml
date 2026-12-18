@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ijson-pyodide"
+version = "3.6.0"
+description = "Streaming JSON parser for Pyodide with ijson's YAJL C backend compiled to WebAssembly"
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+license = "BSD-3-Clause AND ISC"
+license-files = ["LICENSE.txt"]
+keywords = ["pyodide", "webassembly", "ijson", "json", "yajl"]
+classifiers = [
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: C",
+    "Topic :: Text Processing",
+]
+
+[project.urls]
+"Upstream ijson" = "https://github.com/ICRAR/ijson"
+"Upstream YAJL" = "https://github.com/rtobar/yajl"
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
+
+[tool.hatch.build.targets.wheel.hooks.custom]

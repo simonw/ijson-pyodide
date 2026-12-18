@@ -1,0 +1,10 @@
+{
+  "name": "ijson-pyodide",
+  "private": true,
+  "scripts": {
+    "test": "node --experimental-wasm-jspi tests/verify.mjs dist/*.whl"
+  },
+  "devDependencies": {
+    "pyodide": "314.0.8"
+  }
+}
