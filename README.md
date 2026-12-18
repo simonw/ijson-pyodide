@@ -4,7 +4,7 @@
 
 ## Try the wheel
 
-Serve the wheel alongside your app. With `micropip` loaded in Pyodide, use the full URL to the wheel.
+Download the `wheel` artifact from a [successful GitHub Actions run](https://github.com/simonw/ijson-pyodide/actions/workflows/publish.yml), unzip it and serve the `.whl` file alongside your app. With `micropip` loaded in Pyodide, replace the example URL below with the full URL to your wheel.
 
 ```python
 import micropip
