@@ -1,6 +1,5 @@
 import { readFile, readdir } from "node:fs/promises";
 import { basename } from "node:path";
-import { loadPyodide } from "pyodide";
 
 async function copyTests(py, source, target) {
   py.FS.mkdir(target);
@@ -15,11 +14,13 @@ async function copyTests(py, source, target) {
   }
 }
 
-async function main() {
-  const wheel = process.argv[2];
-  if (process.argv.length !== 3 || !wheel?.endsWith(".whl")) {
-    throw new Error("Pass exactly one wheel to node tests/verify.mjs");
-  }
+async function verify(wheel) {
+  const match = basename(wheel).match(/-(cp\d+)-\1-pyemscripten_\d+_\d+_wasm32\.whl$/);
+  if (!match) throw new Error(`Unexpected wheel filename: ${wheel}`);
+
+  // The cross-build archive includes a matching Pyodide runtime and package lock.
+  const deps = `build/${match[1]}/_deps`;
+  const { loadPyodide } = await import(`../${deps}/xbuildenv-src/pyodide-root/dist/pyodide.mjs`);
   const py = await loadPyodide();
   console.log("Pyodide", py.version, "on", process.version);
   await py.loadPackage("micropip");
@@ -41,13 +42,13 @@ assert list(ijson.items(b'/* a */ [1,2] [3]', "item", multiple_values=True,
 `);
 
   // Copy only the tests, so imports use the installed wheel.
-  await copyTests(py, "build/_deps/ijson-src/tests", "tests");
+  await copyTests(py, deps + "/ijson-src/tests", "tests");
   await py.loadPackage("pytest");
   await py.runPythonAsync(`
 import pytest
 # The CLI tests spawn subprocesses and the threaded tests start OS threads.
 status = pytest.main([
-    "-q", "-k", "not threaded", "-o", "markers=pull_only", "--capture=sys",
+    "-q", "-rs", "-k", "not threaded", "-o", "markers=pull_only", "--capture=sys",
     "--ignore=tests/test_dump.py", "--ignore=tests/test_benchmark.py", "tests",
 ])
 if status != pytest.ExitCode.OK:
@@ -55,7 +56,10 @@ if status != pytest.ExitCode.OK:
 `);
 }
 
-main().catch(error => {
+try {
+  if (process.argv.length < 3) throw new Error("Pass a wheel to node tests/verify.mjs");
+  for (const wheel of process.argv.slice(2)) await verify(wheel);
+} catch (error) {
   console.error(error.stack ?? error);
   process.exitCode = 1;
-});
+}

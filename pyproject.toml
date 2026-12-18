@@ -4,20 +4,25 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ijson-pyodide"
-version = "3.6.0"
+version = "3.6.0.post1"
 description = "Streaming JSON parser for Pyodide with ijson's YAJL C backend compiled to WebAssembly"
 readme = "README.md"
-requires-python = ">=3.14,<3.15"
+requires-python = ">=3.13,<3.16"
 license = "BSD-3-Clause AND ISC"
 license-files = ["LICENSE.txt"]
 keywords = ["pyodide", "webassembly", "ijson", "json", "yajl"]
 classifiers = [
+    "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Programming Language :: C",
     "Topic :: Text Processing",
 ]
 
 [project.urls]
+Homepage = "https://github.com/simonw/ijson-pyodide"
+Changelog = "https://github.com/simonw/ijson-pyodide/releases"
+Issues = "https://github.com/simonw/ijson-pyodide/issues"
 "Upstream ijson" = "https://github.com/ICRAR/ijson"
 "Upstream YAJL" = "https://github.com/rtobar/yajl"
 

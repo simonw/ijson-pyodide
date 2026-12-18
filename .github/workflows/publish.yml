@@ -13,22 +13,33 @@ permissions:
 
 jobs:
   build:
+    name: Build and test Python ${{ matrix.python }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.13"
+            emscripten: "4.0.9"
+          - python: "3.14"
+            emscripten: "5.0.3"
+          - python: "3.15"
+            emscripten: "6.0.5"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.14"
+          python-version: ${{ matrix.python }}
       - uses: emscripten-core/setup-emsdk@4528d102f7230f0e7b276855c01ea1159be0e984 # v16
         with:
-          version: "5.0.3"
+          version: ${{ matrix.emscripten }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
       - name: Build the WebAssembly wheel
-        run: uv build --wheel
+        run: uv build --wheel --python "${{ matrix.python }}"
       - name: Check release tag against the wheel version
         if: github.event_name == 'release'
         run: |
@@ -47,7 +58,7 @@ jobs:
           npm test
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: wheel
+          name: wheel-${{ matrix.python }}
           path: dist/*.whl
           if-no-files-found: error
 
@@ -63,6 +74,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: wheel
+          pattern: wheel-*
+          merge-multiple: true
           path: dist/
+      - name: Check that all three tested wheels are present
+        run: |
+          for python in 313 314 315; do
+            wheels=(dist/ijson_pyodide-*-cp${python}-cp${python}-pyemscripten_*_wasm32.whl)
+            [[ ${#wheels[@]} == 1 && -f "${wheels[0]}" ]] || exit 1
+          done
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
